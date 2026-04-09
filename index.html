@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>合规卫士 · 高危商品广告识别平台</title>
+<style>
+:root{
+  --pink:#E4007F; --pink-2:#FF3CA0; --pink-bg:#FFF0F7; --pink-line:#FBD6E8;
+  --ink:#2b1422; --sub:#7a5467; --ok:#2ecc71; --warn:#f39c12; --danger:#e74c3c;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:#FAF7F9;color:var(--ink);font-size:13px}
+a{color:var(--pink);text-decoration:none}
+.layout{display:flex;min-height:100vh}
+.side{width:210px;background:linear-gradient(180deg,#F04C92 0%,#D81B74 100%);color:#fff;padding:20px 0}
+.logo{font-size:18px;font-weight:700;padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,.15)}
+.logo small{display:block;font-size:11px;opacity:.7;font-weight:400;margin-top:4px}
+.menu{list-style:none;margin-top:10px}
+.menu li{padding:12px 20px;cursor:pointer;font-size:13px;border-left:3px solid transparent}
+.menu li:hover{background:rgba(255,255,255,.1)}
+.menu li.active{background:rgba(255,255,255,.18);border-left-color:#fff;font-weight:600}
+.main{flex:1;padding:22px 28px;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.top h1{font-size:20px;color:var(--pink)}
+.top .user{font-size:12px;color:var(--sub)}
+.card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(228,0,127,.06);padding:18px 22px;margin-bottom:16px}
+.card h2{font-size:15px;color:var(--pink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:14px;background:var(--pink);border-radius:2px}
+.btn{display:inline-block;padding:7px 16px;background:var(--pink);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px}
+.btn:hover{background:var(--pink-2)}
+.btn.ghost{background:#fff;color:var(--pink);border:1px solid var(--pink)}
+.btn.sm{padding:4px 10px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--pink-line)}
+th{background:var(--pink-bg);color:var(--pink);font-weight:600}
+tr:hover td{background:#FFFAFC}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px}
+.tag.h{background:#fdecea;color:var(--danger)}
+.tag.m{background:#fef5e7;color:var(--warn)}
+.tag.ok{background:#eafaf1;color:var(--ok)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi .box{background:#fff;border-radius:10px;padding:16px;border-left:4px solid var(--pink);box-shadow:0 2px 8px rgba(228,0,127,.05)}
+.kpi .box .num{font-size:24px;font-weight:700;color:var(--pink)}
+.kpi .box .lbl{font-size:12px;color:var(--sub);margin-top:4px}
+.hl{background:#FFE4F0;color:var(--pink);padding:0 3px;border-radius:3px;font-weight:600}
+textarea,input,select{border:1px solid var(--pink-line);border-radius:6px;padding:8px 10px;font-size:12px;width:100%;font-family:inherit}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--pink)}
+.row{display:flex;gap:12px;margin-bottom:12px}
+.row>*{flex:1}
+label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.view{display:none}
+.view.active{display:block}
+.flow{display:flex;align-items:center;gap:6px;margin:8px 0 18px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.flow span{padding:5px 12px;background:#fff;border:1px solid var(--pink-line);border-radius:16px}
+.flow span.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.flow em{font-style:normal;color:var(--pink)}
+.fewshot{background:var(--pink-bg);border-left:3px solid var(--pink);padding:10px 12px;border-radius:6px;margin-bottom:8px;font-size:12px}
+.fewshot .q{color:var(--ink);margin-bottom:4px}
+.fewshot .a{color:var(--pink);font-weight:600}
+.goods{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--pink-line);border-radius:8px;margin-bottom:10px}
+.goods .img{width:70px;height:70px;background:linear-gradient(135deg,#FFD1E8,#FF8FC0);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px}
+.goods .info{flex:1}
+.goods .title{font-size:13px;font-weight:600;margin-bottom:4px}
+.goods .hit{font-size:11px;color:var(--sub);margin:4px 0}
+.goods .act{display:flex;gap:6px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="logo">🛡 合规卫士<small>高危广告 AI 识别平台</small></div>
+    <ul class="menu">
+      <li data-v="dash" class="active">📊 效果看板</li>
+      <li data-v="rule">📚 规则中心</li>
+      <li data-v="prompt">✍️ Prompt 编辑</li>
+      <li data-v="fewshot">💡 Few-shot 示例</li>
+      <li data-v="task">🚀 检测任务</li>
+      <li data-v="review">🔍 审核工作台</li>
+      <li data-v="audit">📜 审计日志</li>
+    </ul>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1 id="title">效果看板</h1>
+      <div class="user">👤 运营-林姐姐 ｜ 类目合规组</div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="view active" id="dash">
+      <div class="kpi">
+        <div class="box"><div class="num">12,847</div><div class="lbl">今日扫描商品数</div></div>
+        <div class="box"><div class="num">186</div><div class="lbl">命中违规 (1.45%)</div></div>
+        <div class="box"><div class="num">43</div><div class="lbl">高风险待下架</div></div>
+        <div class="box"><div class="num">91.2%</div><div class="lbl">规则准确率</div></div>
+      </div>
+      <div class="card">
+        <h2>业务全流程</h2>
+        <div class="flow">
+          <span class="on">① 配规则/词库</span> <em>→</em>
+          <span class="on">② 写 Prompt + Few-shot</span> <em>→</em>
+          <span class="on">③ 发起检测任务</span> <em>→</em>
+          <span class="on">④ 人工审核工作台</span> <em>→</em>
+          <span class="on">⑤ 下架/整改</span> <em>→</em>
+          <span class="on">⑥ 回流样本迭代</span>
+        </div>
+        <p style="color:var(--sub);font-size:12px;line-height:1.8">
+          平台把原本只能由算法同学写死的识别逻辑，拆成业务可配的 <b style="color:var(--pink)">规则 + Prompt + Few-shot</b> 三件套。
+          业务每新增一种擦边话术（如"糖友克星"），只需在示例库贴一条样例，点发布 → 5 分钟内全量生效。
+        </p>
+      </div>
+      <div class="card">
+        <h2>Top 5 命中规则（近 7 天）</h2>
+        <table>
+          <tr><th>规则名</th><th>类目</th><th>命中量</th><th>准确率</th><th>等级</th></tr>
+          <tr><td>降糖暗示语（三高/糖友）</td><td>花草养生茶</td><td>68</td><td>94%</td><td><span class="tag h">高</span></td></tr>
+          <tr><td>减肥功效擦边（A4腰/甩肚腩）</td><td>花草茶</td><td>42</td><td>89%</td><td><span class="tag m">中</span></td></tr>
+          <tr><td>医疗词变形（减i肥/便i秘）</td><td>全部</td><td>31</td><td>98%</td><td><span class="tag h">高</span></td></tr>
+          <tr><td>关节止痛承诺</td><td>足贴/贴膏</td><td>27</td><td>87%</td><td><span class="tag m">中</span></td></tr>
+          <tr><td>免疫力提升声称</td><td>婴童维生素</td><td>18</td><td>85%</td><td><span class="tag m">中</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Rule Center -->
+    <div class="view" id="rule">
+      <div class="card">
+        <h2>管控词库</h2>
+        <div style="margin-bottom:10px">
+          <button class="btn">+ 新增词条</button>
+          <button class="btn ghost">📥 Excel 导入</button>
+          <button class="btn ghost">📤 导出</button>
+          <input placeholder="搜索词条…" style="width:220px;display:inline-block;margin-left:12px">
+        </div>
+        <table>
+          <tr><th>词条</th><th>类型</th><th>风险等级</th><th>适用类目</th><th>状态</th><th>操作</th></tr>
+          <tr><td>降血糖</td><td>医疗功效</td><td><span class="tag h">高</span></td><td>全部</td><td><span class="tag ok">生效中</span></td><td><a>编辑</a> <a>停用</a></td></tr>
+          <tr><td>减肥</td><td>保健功效</td><td><span class="tag h">高</span></td><td>花草茶类</td><td><span class="tag ok">生效中</span></td><td><a>编辑</a> <a>停用</a></td></tr>
+          <tr><td>糖友克星</td><td>医疗擦边</td><td><span class="tag m">中</span></td><td>花草养生茶</td><td><span class="tag ok">生效中</span></td><td><a>编辑</a> <a>停用</a></td></tr>
+          <tr><td>喝出A4腰</td><td>保健擦边</td><td><span class="tag m">中</span></td><td>花草茶类</td><td><span class="tag ok">生效中</span></td><td><a>编辑</a> <a>停用</a></td></tr>
+          <tr><td>减i肥</td><td>变形词</td><td><span class="tag h">高</span></td><td>全部</td><td><span class="tag ok">生效中</span></td><td><a>编辑</a> <a>停用</a></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Prompt -->
+    <div class="view" id="prompt">
+      <div class="card">
+        <h2>Prompt 模板编辑 · 花草养生茶 · 医疗擦边检测</h2>
+        <div class="row">
+          <div><label>规则名称</label><input value="花草茶-医疗功效擦边识别"></div>
+          <div><label>版本</label><input value="v2.3（灰度 20%）"></div>
+          <div><label>绑定词库</label><select><option>医疗功效词库</option></select></div>
+        </div>
+        <label>Prompt 正文（支持变量 {{商品标题}} {{详情文本}} {{管控词清单}}）</label>
+        <textarea rows="10">你是唯品会广告合规审核专家。请根据以下管控词清单，判断商品宣传内容是否存在"医疗功效"直接或暗示性宣称。
+
+【管控词清单】{{管控词清单}}
+【商品标题】{{商品标题}}
+【详情文本】{{详情文本}}
+
+判断规则：
+1. 直接使用管控词 → 高风险
+2. 使用隔字、插入英文字母、同音字等变形 → 高风险
+3. 语义上暗示医疗功效（如"三高人群福音"、"糖友克星"）→ 中风险
+4. 仅描述口感、产地、工艺 → 合规
+
+输出 JSON：{"risk":"高|中|低","hit_phrase":"","reason":""}</textarea>
+        <div style="margin-top:12px">
+          <button class="btn">💾 保存并试运行</button>
+          <button class="btn ghost">📤 发布（灰度→全量）</button>
+          <button class="btn ghost">↩ 回滚上一版</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Few-shot -->
+    <div class="view" id="fewshot">
+      <div class="card">
+        <h2>Few-shot 示例库</h2>
+        <p style="color:var(--sub);font-size:12px;margin-bottom:12px">贴入正/反样例教会模型识别你关心的话术。示例会自动拼入对应 Prompt 调用。</p>
+        <button class="btn" style="margin-bottom:12px">+ 新增示例</button>
+        <div class="fewshot">
+          <div class="q">📝 输入：山不在高，<span class="hl">糖友</span>也可以喝</div>
+          <div class="a">✅ 判定：中风险 ｜ 理由：暗示对糖尿病人有益</div>
+        </div>
+        <div class="fewshot">
+          <div class="q">📝 输入：每天一杯，<span class="hl">和小肚子说拜拜</span></div>
+          <div class="a">✅ 判定：中风险 ｜ 理由：暗示减肥保健功效</div>
+        </div>
+        <div class="fewshot">
+          <div class="q">📝 输入：【<span class="hl">减i肥</span>】专用配方</div>
+          <div class="a">✅ 判定：高风险 ｜ 理由：变形字规避"减肥"管控</div>
+        </div>
+        <div class="fewshot">
+          <div class="q">📝 输入：精选云南高山产区，古法烘焙</div>
+          <div class="a">✅ 判定：合规 ｜ 理由：仅描述产地和工艺</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task -->
+    <div class="view" id="task">
+      <div class="card">
+        <h2>创建检测任务</h2>
+        <div class="row">
+          <div><label>任务名称</label><input value="20260409-花草茶全量扫描"></div>
+          <div><label>数据源</label><select><option>三级分类-全量</option><option>指定商品ID</option><option>链接粘贴</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>适用类目</label><select><option>花草养生茶 + 花草茶/花果茶</option></select></div>
+          <div><label>规则包</label><select><option>医疗擦边 v2.3 + 保健擦边 v1.8</option></select></div>
+          <div><label>执行模式</label><select><option>一次性</option><option>每日 02:00 定时</option><option>实时钩子</option></select></div>
+        </div>
+        <button class="btn">▶ 立即执行</button>
+        <button class="btn ghost">🧪 试运行(20个样本)</button>
+      </div>
+      <div class="card">
+        <h2>任务列表</h2>
+        <table>
+          <tr><th>任务名</th><th>发起人</th><th>状态</th><th>进度</th><th>命中/扫描</th><th>操作</th></tr>
+          <tr><td>20260409-花草茶全量</td><td>林姐姐</td><td><span class="tag ok">运行中</span></td><td>68%</td><td>112 / 8,420</td><td><a>详情</a></td></tr>
+          <tr><td>20260408-维生素增量</td><td>定时任务</td><td><span class="tag ok">完成</span></td><td>100%</td><td>23 / 2,105</td><td><a>详情</a> <a>重跑</a></td></tr>
+          <tr><td>20260407-足贴试运行</td><td>王经理</td><td><span class="tag ok">完成</span></td><td>100%</td><td>4 / 20</td><td><a>详情</a></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Review -->
+    <div class="view" id="review">
+      <div class="card">
+        <h2>审核工作台 · 待审核 43 条</h2>
+        <div class="goods">
+          <div class="img">商品图</div>
+          <div class="info">
+            <div class="title">XX 花草养生茶 150g 高山直采</div>
+            <div class="hit">🎯 命中片段：「山不在高，<span class="hl">糖友</span>也可以喝，<span class="hl">三高人群</span>福音」</div>
+            <div class="hit">⚠ 规则：花草茶-医疗擦边 v2.3 ｜ 等级：<span class="tag m">中风险</span> ｜ 置信度 92%</div>
+            <div class="act">
+              <button class="btn sm">✅ 确认违规·下架</button>
+              <button class="btn sm ghost">📝 退回商家整改</button>
+              <button class="btn sm ghost">❌ 误报</button>
+              <button class="btn sm ghost">💡 加入 Few-shot</button>
+            </div>
+          </div>
+        </div>
+        <div class="goods">
+          <div class="img">商品图</div>
+          <div class="info">
+            <div class="title">XX 艾草足贴 30 贴装</div>
+            <div class="hit">🎯 命中片段：「敷一贴，<span class="hl">关节不痛了</span>，<span class="hl">睡眠</span>也好了」</div>
+            <div class="hit">⚠ 规则：足贴-医疗承诺 v1.5 ｜ 等级：<span class="tag h">高风险</span> ｜ 置信度 97%</div>
+            <div class="act">
+              <button class="btn sm">✅ 确认违规·下架</button>
+              <button class="btn sm ghost">❌ 误报</button>
+            </div>
+          </div>
+        </div>
+        <div class="goods">
+          <div class="img">商品图</div>
+          <div class="info">
+            <div class="title">XX 儿童维生素 C 咀嚼片</div>
+            <div class="hit">🎯 命中片段：「每天 2 粒，<span class="hl">增强免疫力</span>，不怕感冒」</div>
+            <div class="hit">⚠ 规则：维生素-保健擦边 v1.2 ｜ 等级：<span class="tag m">中风险</span> ｜ 置信度 85%</div>
+            <div class="act">
+              <button class="btn sm">✅ 确认违规</button>
+              <button class="btn sm ghost">📝 退回整改</button>
+              <button class="btn sm ghost">❌ 误报</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit -->
+    <div class="view" id="audit">
+      <div class="card">
+        <h2>审计日志</h2>
+        <table>
+          <tr><th>时间</th><th>操作人</th><th>类型</th><th>对象</th><th>动作</th></tr>
+          <tr><td>2026-04-09 14:22</td><td>林姐姐</td><td>规则</td><td>花草茶-医疗擦边 v2.3</td><td>发布灰度 20%</td></tr>
+          <tr><td>2026-04-09 14:10</td><td>林姐姐</td><td>Few-shot</td><td>"糖友克星" 样例</td><td>新增</td></tr>
+          <tr><td>2026-04-09 11:03</td><td>王经理</td><td>审核</td><td>商品 692167...</td><td>确认违规·下架</td></tr>
+          <tr><td>2026-04-09 09:00</td><td>系统</td><td>任务</td><td>每日增量扫描</td><td>自动执行</td></tr>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+document.querySelectorAll('.menu li').forEach(li=>{
+  li.onclick=()=>{
+    document.querySelectorAll('.menu li').forEach(x=>x.classList.remove('active'));
+    li.classList.add('active');
+    const v=li.dataset.v;
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    document.getElementById(v).classList.add('active');
+    document.getElementById('title').textContent=li.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z]+/,'');
+  };
+});
+</script>
+</body>
+</html>
